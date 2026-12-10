@@ -1,31 +1,26 @@
 # Inception
 
-> Docker Compose · Nginx · WordPress · MariaDB
+WordPress runs across three containers. Nginx owns the HTTPS endpoint, PHP-FPM executes the application, and MariaDB stores its data.
 
-A 42 system administration project that runs WordPress as three separately built services on a shared Docker network. Nginx handles HTTPS, WordPress runs through PHP-FPM, and MariaDB persists site data.
+~~~mermaid
+flowchart TD
+    B["Browser"] -->|"HTTPS · 443"| N["Nginx"]
+    N -->|"FastCGI · 9000"| W["WordPress / PHP-FPM"]
+    W -->|"SQL · 3306"| D["MariaDB"]
+    N --- F["WordPress files"]
+    W --- F
+    D --- V["Database files"]
+~~~
 
-![Serving WordPress. Nginx passes PHP requests to WordPress over FastCGI.](docs/project-diagram.svg)
+## Before the first boot
 
-## Service layout
+The [Compose file](srcs/docker-compose.yml) binds two named volumes to specific host directories. Create suitable directories on your machine and update the source paths. Set your local hostname and development values in `srcs/.env`.
 
-| Service | Role |
-| --- | --- |
-| [Nginx](srcs/requirements/nginx/) | Public-facing HTTPS entry point on port `443` |
-| [WordPress](srcs/requirements/wordpress/) | PHP-FPM application service |
-| [MariaDB](srcs/requirements/mariadb/) | Database on the internal Compose network |
-
-WordPress files and database data use separate volumes. The service definitions and host paths live in [`srcs/docker-compose.yml`](srcs/docker-compose.yml).
-
-## Local setup
-
-1. Install Docker with Compose.
-2. Change the two host bind paths in the Compose file to directories that exist on your machine.
-3. Configure your local hostname and supply your own values in `srcs/.env`.
-4. Start the stack from the repository root.
-
-~~~bash
+~~~sh
 docker compose -f srcs/docker-compose.yml up -d --build
 docker compose -f srcs/docker-compose.yml ps
 ~~~
 
-Use `docker compose -f srcs/docker-compose.yml down` to stop the stack. The project Makefile uses the legacy `docker-compose` command.
+Use `docker compose -f srcs/docker-compose.yml down` to stop the services. The [Makefile](Makefile) uses the older `docker-compose` command.
+
+**Service definitions** · [Nginx](srcs/requirements/nginx/) · [WordPress](srcs/requirements/wordpress/) · [MariaDB](srcs/requirements/mariadb/)
