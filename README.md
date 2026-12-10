@@ -4,6 +4,8 @@
 
 A 42 system administration project that runs WordPress as three separately built services on a shared Docker network. Nginx handles HTTPS, WordPress runs through PHP-FPM, and MariaDB persists site data.
 
+![Serving WordPress. Nginx passes PHP requests to WordPress over FastCGI.](docs/project-diagram.svg)
+
 ## Service layout
 
 | Service | Role |
